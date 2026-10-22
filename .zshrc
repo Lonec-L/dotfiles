@@ -140,3 +140,8 @@ fi
 # `cd dotf` jumps to the best-ranked visited folder matching "dotf", `cdi` picks
 # one with fzf; real paths work as before. zoxide wants to be initialised last.
 command -v zoxide >/dev/null && eval "$(zoxide init zsh --cmd cd)"
+
+export LIBVIRT_DEFAULT_URI=qemu:///system
+alias winup='virsh start win11 && virt-viewer --attach win11 &'
+alias windown='virsh shutdown win11'
+alias winview='virt-viewer --attach win11 &'
