@@ -85,7 +85,13 @@ fi
 export NVM_DIR="$HOME/.nvm"
 set +u
 . "$NVM_DIR/nvm.sh"
+# Global npm packages (gt, ...) live per Node version, so carry them over
+# when a new LTS gets installed
+prev_node="$(nvm current)"
 nvm install --lts
+if [[ "$prev_node" != none && "$prev_node" != system && "$prev_node" != "$(nvm current)" ]]; then
+	nvm reinstall-packages "$prev_node"
+fi
 nvm alias default 'lts/*'
 set -u
 # nvim-treesitter (main branch) needs the tree-sitter CLI to build parsers
