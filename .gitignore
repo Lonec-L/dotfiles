@@ -2,3 +2,4 @@
 *.bak.*
 .zshrc.local
 .gitconfig.local
+.DS_Store
