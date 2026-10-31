@@ -26,7 +26,7 @@ command -v fd >/dev/null || { command -v fdfind >/dev/null && alias fd='fdfind';
 # --- Oh My Zsh ----------------------------------------------------------------
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="robbyrussell"
-# Third-party plugins are cloned into $ZSH_CUSTOM by scripts/ubuntu/10-shell.sh.
+# Third-party plugins are cloned into $ZSH_CUSTOM by scripts/zsh-plugins.sh.
 # Only load the ones present, so a machine without them still starts cleanly.
 # zsh-syntax-highlighting must stay last.
 plugins=()

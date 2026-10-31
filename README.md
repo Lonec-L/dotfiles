@@ -52,6 +52,9 @@ ASSUME_YES=1 ./install.sh        # say yes to every optional app
 
 `install.sh` is Ubuntu only. On Arch, install packages yourself and run `./link.sh`.
 
+The zsh plugins (autosuggestions, syntax highlighting) can be installed on any OS
+with Oh My Zsh, including macOS, with `./scripts/zsh-plugins.sh`.
+
 ## Private and machine-specific settings
 
 These files are not in the repo. Keep secrets and per-machine settings there.

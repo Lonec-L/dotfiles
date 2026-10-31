@@ -59,7 +59,16 @@ add_ppa() {
 	sudo add-apt-repository -y -n "$1"
 }
 
-distro_id() { . /etc/os-release && echo "$ID"; }
+# Prints ubuntu, arch, ... from /etc/os-release, or macos on macOS.
+distro_id() {
+	if [[ "$(uname -s)" == Darwin ]]; then
+		echo macos
+	elif [[ -r /etc/os-release ]]; then
+		(. /etc/os-release && echo "$ID")
+	else
+		echo unknown
+	fi
+}
 
 # Ask for the git author name and email and store them in ~/.gitconfig.local,
 # which is not tracked. Current values are offered as defaults, so pressing

@@ -11,10 +11,7 @@ if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
 		"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 fi
 
-log "Oh My Zsh plugins: autosuggestions, syntax highlighting"
-zsh_custom="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-git_clone_or_pull https://github.com/zsh-users/zsh-autosuggestions "$zsh_custom/plugins/zsh-autosuggestions" --depth 1
-git_clone_or_pull https://github.com/zsh-users/zsh-syntax-highlighting "$zsh_custom/plugins/zsh-syntax-highlighting" --depth 1
+bash "$DOTFILES/scripts/zsh-plugins.sh"
 
 log "fzf"
 git_clone_or_pull https://github.com/junegunn/fzf.git "$HOME/.fzf" --depth 1
