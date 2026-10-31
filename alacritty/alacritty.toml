@@ -2,14 +2,15 @@
 # theme.toml is a symlink set by dotfiles-theme: tokyo-night.toml next to this
 # file, or a theme from https://github.com/alacritty/alacritty-theme (cloned by
 # link.sh into ~/.config/alacritty/themes).
-import = [ "~/.config/alacritty/theme.toml" ]
+# local.toml is per machine, not in the repo (font size etc.); link.sh creates it.
+# Settings in this file win over imports, so keep per-machine values out of here.
+import = [ "~/.config/alacritty/theme.toml", "~/.config/alacritty/local.toml" ]
 
 [window]
 startup_mode = "Maximized"
 
 [font]
-normal = { family = "JetBrainsMono", style = "Regular" }
-size = 15
+normal = { family = "JetBrainsMono Nerd Font Mono", style = "Regular" }
 
 # Shift+Enter inserts a newline in Claude Code (added by /terminal-setup)
 [[keyboard.bindings]]

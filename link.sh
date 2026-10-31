@@ -51,6 +51,14 @@ link nvim "$HOME/.config/nvim"
 log "Alacritty"
 link alacritty/alacritty.toml "$HOME/.config/alacritty/alacritty.toml"
 link alacritty/tokyo-night.toml "$HOME/.config/alacritty/tokyo-night.toml"
+# Per-machine overrides, created once and never overwritten.
+alacritty_local="$HOME/.config/alacritty/local.toml"
+if [[ ! -e "$alacritty_local" ]]; then
+	font_size=15
+	[[ "$(distro_id)" == macos ]] && font_size=18
+	echo "   create  $alacritty_local (font size $font_size)"
+	((DRY_RUN)) || printf '[font]\nsize = %s\n' "$font_size" >"$alacritty_local"
+fi
 if have git && ! ((DRY_RUN)); then
 	git_clone_or_pull https://github.com/alacritty/alacritty-theme "$HOME/.config/alacritty/themes" --depth 1
 fi
