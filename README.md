@@ -30,7 +30,7 @@ right after the first step. Every step can be re-run safely.
 | `30-dev`      | Rust (rustup, rustfmt, clippy, rust-analyzer), zoxide, lazygit, alacritty (+ Nautilus "Open in Alacritty"), eza, git-absorb, nvm + Node LTS, pyenv, pipx tools |
 | `35-embedded` | arm-none-eabi gcc, openocd, serial tools, west                        |
 | `40-neovim`   | latest stable Neovim in `/opt`, installs plugins and treesitter parsers |
-| `50-apps`     | asks for each: Docker, VS Code, Signal, VLC, GIMP (latest official AppImage) |
+| `50-apps`     | asks for each: Docker, VS Code, Signal, VLC, Blender (latest official release), GIMP (latest official AppImage) |
 
 Useful variants:
 

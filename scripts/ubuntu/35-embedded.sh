@@ -15,4 +15,4 @@ if ! id -nG "$USER" | grep -qw dialout; then
 fi
 
 log "pipx: west"
-pipx list --short 2>/dev/null | grep -q "^west " || pipx install west
+pipx install west

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Optional desktop apps, asked one by one (ASSUME_YES=1 answers yes to all):
-# Docker, VS Code, Signal and VLC from their official apt repos, and GIMP as
-# the latest official AppImage from gimp.org.
+# Docker, VS Code, Signal and VLC from their official apt repos, Blender as
+# the latest official tarball from blender.org, and GIMP as the latest
+# official AppImage from gimp.org. Downloads are checked against published SHA256s.
 set -euo pipefail
 . "$(dirname "$0")/../lib.sh"
 
@@ -29,9 +30,10 @@ want() {
 }
 
 log "Desktop apps"
-echo "   Asked one by one: Docker, VS Code, Signal, VLC (apt), and GIMP"
-echo "   (latest official AppImage from gimp.org). Installed apps are skipped,"
-echo "   except GIMP, which is offered as an update."
+echo "   Asked one by one: Docker, VS Code, Signal, VLC (apt), Blender (latest"
+echo "   official release from blender.org) and GIMP (latest official AppImage"
+echo "   from gimp.org). Installed apps are skipped, except Blender and GIMP,"
+echo "   which are offered as an update."
 
 log "Optional apps"
 if want "Docker Engine" docker; then
@@ -113,6 +115,68 @@ install_gimp() {
 		sudo apt-get purge -y -qq gimp gimp-data >/dev/null
 	fi
 }
+
+# Blender: latest official Linux tarball from download.blender.org, verified
+# against the release's published SHA256 list, unpacked to ~/.local/opt.
+# Re-running with "yes" updates it when a new release is out.
+install_blender() {
+	OPT_DIR="$HOME/.local/opt"
+	releases="https://download.blender.org/release"
+	series="$(curl -fsSL "$releases/" | grep -oE 'Blender[0-9]+\.[0-9]+/' | sort -uV | tail -1)"
+	[[ -n "$series" ]] || die "could not find the latest Blender release on download.blender.org"
+	listing="$(curl -fsSL "$releases/$series")"
+	blender_file="$(grep -oE 'blender-[0-9.]+-linux-x64\.tar\.xz' <<<"$listing" | sort -uV | tail -1)"
+	[[ -n "$blender_file" ]] || die "no Linux tarball in $releases/$series yet"
+	blender_version="${blender_file#blender-}"
+	blender_version="${blender_version%-linux-x64.tar.xz}"
+	blender_dir="$OPT_DIR/${blender_file%.tar.xz}"
+
+	if [[ -x "$blender_dir/blender" ]]; then
+		echo "   Blender $blender_version is already the latest"
+	else
+		blender_sha="$(curl -fsSL "$releases/${series}blender-$blender_version.sha256" |
+			awk -v f="$blender_file" '$2 == f {print $1}')"
+		[[ -n "$blender_sha" ]] || die "could not find the SHA256 for $blender_file"
+		echo "   downloading $blender_file (about 400 MB)..."
+		tmp="$(mktemp -d)"
+		curl -fL --progress-bar -o "$tmp/$blender_file" "$releases/$series$blender_file"
+		echo "$blender_sha  $tmp/$blender_file" | sha256sum -c --quiet || die "Blender tarball hash mismatch"
+		mkdir -p "$OPT_DIR"
+		tar -xf "$tmp/$blender_file" -C "$tmp"
+		find "$OPT_DIR" -maxdepth 1 -name 'blender-*-linux-x64' -type d -exec rm -rf {} +
+		mv "$tmp/${blender_file%.tar.xz}" "$blender_dir"
+		rm -rf "$tmp"
+		echo "   installed $blender_dir"
+	fi
+	mkdir -p "$HOME/.local/bin"
+	ln -sf "$blender_dir/blender" "$HOME/.local/bin/blender"
+
+	# Menu entry and icon from the tarball. Icon by full path so it survives
+	# version changes and no other "blender" icon can win.
+	apps="$HOME/.local/share/applications"
+	icons="$HOME/.local/share/icons/hicolor/scalable/apps"
+	mkdir -p "$apps" "$icons"
+	cp "$blender_dir/blender.svg" "$icons/blender.svg"
+	sed "s|^Exec=blender|Exec=$blender_dir/blender|; s|^Icon=.*|Icon=$icons/blender.svg|" \
+		"$blender_dir/blender.desktop" >"$apps/blender.desktop"
+	# Drop per-version entries made by Blender's own "Register" button, they
+	# would show up as duplicates and break after an update
+	find "$apps" -maxdepth 1 -name 'blender-[0-9]*.desktop' -delete
+	update-desktop-database "$apps" 2>/dev/null || true
+	echo "   menu entry: ~/.local/share/applications/blender.desktop"
+}
+
+log "Blender"
+if have blender; then
+	blender_question="Update Blender to the latest official release (if newer)?"
+else
+	blender_question="Install Blender (latest official release from blender.org)?"
+fi
+if ask "   $blender_question"; then
+	install_blender
+else
+	echo "   Blender: skipped"
+fi
 
 log "GIMP"
 if have gimp; then

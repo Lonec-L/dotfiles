@@ -89,12 +89,29 @@ have tree-sitter || npm install -g tree-sitter-cli
 log "Python (pyenv)"
 apt_install libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev \
 	libncursesw5-dev tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
-if [[ ! -d "$HOME/.pyenv" ]]; then
+PYENV_ROOT="$HOME/.pyenv"
+if [[ ! -x "$PYENV_ROOT/bin/pyenv" ]]; then
+	# A ~/.pyenv without bin/pyenv is a broken leftover (e.g. only shims/ and
+	# versions/), and pyenv.run refuses to install over it. Move it aside, then
+	# bring back the Pythons it had already built.
+	old=""
+	if [[ -e "$PYENV_ROOT" ]]; then
+		old="$PYENV_ROOT.bak.$(date +%Y%m%d-%H%M%S)"
+		warn "$PYENV_ROOT has no bin/pyenv, moving it to $old and reinstalling"
+		mv "$PYENV_ROOT" "$old"
+	fi
 	curl -fsSL https://pyenv.run | bash
+	if [[ -n "$old" && -d "$old/versions" ]]; then
+		mkdir -p "$PYENV_ROOT/versions"
+		cp -a "$old/versions/." "$PYENV_ROOT/versions/"
+		"$PYENV_ROOT/bin/pyenv" rehash
+	fi
 fi
 
 log "pipx tools"
-pipx ensurepath >/dev/null
-for tool in tldr pre-commit prek grip; do
-	pipx list --short 2>/dev/null | grep -q "^$tool " || pipx install "$tool"
-done
+# Latest pipx from PyPI in ~/.local/bin, ahead of apt's older one on PATH.
+# Afterwards `pipx upgrade pipx` keeps it current. pipx install skips
+# packages that are already installed.
+pipx install pipx
+hash -r
+pipx install tldr pre-commit prek grip

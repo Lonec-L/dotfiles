@@ -5,8 +5,8 @@ set -euo pipefail
 
 log "PPAs: latest git, diff-so-fancy"
 apt_install software-properties-common curl wget gpg ca-certificates
-sudo add-apt-repository -y -n ppa:git-core/ppa
-sudo add-apt-repository -y -n ppa:aos1/diff-so-fancy
+add_ppa ppa:git-core/ppa
+add_ppa ppa:aos1/diff-so-fancy
 
 log "Kitware apt repo: latest CMake"
 sudo install -d -m 0755 /etc/apt/keyrings
@@ -22,10 +22,10 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
 log "Base packages"
 apt_install \
 	git git-lfs zsh tmux vim xclip wl-clipboard tree unzip zip xz-utils jq htop \
-	ripgrep fd-find diff-so-fancy gh neofetch figlet lolcat xxd rsync \
+	ripgrep fd-find diff-so-fancy gh fastfetch figlet lolcat xxd rsync \
 	inotify-tools file pandoc nmap iperf3 \
 	build-essential gcc g++ gcc-multilib g++-multilib make cmake ninja-build \
 	pkg-config ccache gdb bison gperf \
 	python3 python3-pip python3-venv python3-setuptools python3-wheel pipx \
 	ruby-dev \
-	flameshot zathura dconf-editor
+	flameshot zathura dconf-editor gnome-sushi
