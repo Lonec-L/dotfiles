@@ -36,6 +36,12 @@ done
 unset plugin
 [[ -f $ZSH/oh-my-zsh.sh ]] && source $ZSH/oh-my-zsh.sh
 
+# Over SSH, put user@host in front of the prompt so it is clear which machine
+# this shell is on.
+if [[ -n $SSH_CONNECTION || -n $SSH_TTY ]]; then
+    PROMPT="%F{yellow}%n@%m%f $PROMPT"
+fi
+
 unsetopt share_history      # don't pull other shells' commands into this one live
 setopt inc_append_history   # still write every command to ~/.histfile right away
 setopt hist_ignore_all_dups hist_reduce_blanks
