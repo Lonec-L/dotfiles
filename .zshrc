@@ -64,11 +64,27 @@ export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
 command -v pyenv >/dev/null && eval "$(pyenv init - zsh)"
 
+# --- ssh-agent ----------------------------------------------------------------
+# Use the desktop's agent (GNOME's gcr-ssh-agent) when it is reachable.
+# Otherwise reuse the one we started earlier, or start one that keeps keys 1h.
+if [[ ! -S "$SSH_AUTH_SOCK" && -n "$XDG_RUNTIME_DIR" ]]; then
+    [[ -f "$XDG_RUNTIME_DIR/ssh-agent.env" ]] && . "$XDG_RUNTIME_DIR/ssh-agent.env" >/dev/null
+    if [[ ! -S "$SSH_AUTH_SOCK" ]]; then
+        ssh-agent -t 1h >"$XDG_RUNTIME_DIR/ssh-agent.env"
+        . "$XDG_RUNTIME_DIR/ssh-agent.env" >/dev/null
+    fi
+fi
+
 # --- fzf ----------------------------------------------------------------------
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 command -v fzf >/dev/null && source <(fzf --zsh)
 
-bindkey -s ^F "tmux-sessionizer\n"
+# Ctrl+F runs tmux-sessionizer in vi insert and normal mode. A half-typed
+# line is set aside and comes back afterwards.
+tmux-sessionizer-widget() { zle push-line; BUFFER=tmux-sessionizer; zle accept-line }
+zle -N tmux-sessionizer-widget
+bindkey -M viins '^F' tmux-sessionizer-widget
+bindkey -M vicmd '^F' tmux-sessionizer-widget
 
 # --- ROS 2 (Ubuntu work PC) ---------------------------------------------------
 if [[ -f /opt/ros/jazzy/setup.zsh ]]; then
