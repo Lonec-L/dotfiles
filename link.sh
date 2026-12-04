@@ -59,11 +59,4 @@ log "Theme (nvim, tmux, alacritty)"
 # Re-applies the theme stored in ~/.config/dotfiles/theme (default: solarized).
 run "$DOTFILES/theme/dotfiles-theme"
 
-# Niri setup: always on Arch, on Ubuntu once niri is installed (60-niri)
-if [[ "$(distro_id)" == "arch" ]] || have niri; then
-	log "Niri, swaylock"
-	link niri "$HOME/.config/niri"
-	link swaylock "$HOME/.config/swaylock"
-fi
-
 log "Done linking"
