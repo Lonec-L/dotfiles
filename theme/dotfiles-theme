@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Pick the color theme for Neovim, tmux and Alacritty on this machine.
+# Pick the color theme for Neovim, tmux, Alacritty and Ghostty on this machine.
 # The choice is stored in ~/.config/dotfiles/theme (not in the repo).
 # Neovim reads that file at startup; tmux and Alacritty load a symlink
-# that this script points at the matching theme file.
+# that this script points at the matching theme file; Ghostty includes
+# ~/.config/ghostty/theme, which names a built-in theme or a file in ghostty/themes.
 #
 # Usage: dotfiles-theme [solarized|tokyonight]
 #   With no argument, re-applies the stored theme (default: solarized).
@@ -13,18 +14,25 @@ STATE="$HOME/.config/dotfiles/theme"
 
 theme="${1:-$(cat "$STATE" 2>/dev/null || echo solarized)}"
 case "$theme" in
-solarized) alacritty="$HOME/.config/alacritty/themes/themes/solarized_light.toml" ;;
-tokyonight) alacritty="$HOME/.config/alacritty/tokyo-night.toml" ;;
+solarized)
+	alacritty="$HOME/.config/alacritty/themes/themes/solarized_light.toml"
+	ghostty="$DOTFILES/ghostty/themes/solarized-light"
+	;;
+tokyonight)
+	alacritty="$HOME/.config/alacritty/tokyo-night.toml"
+	ghostty="TokyoNight"
+	;;
 *)
 	echo "unknown theme: $theme (use solarized or tokyonight)" >&2
 	exit 1
 	;;
 esac
 
-mkdir -p "$(dirname "$STATE")" "$HOME/.config/tmux" "$HOME/.config/alacritty"
+mkdir -p "$(dirname "$STATE")" "$HOME/.config/tmux" "$HOME/.config/alacritty" "$HOME/.config/ghostty"
 echo "$theme" >"$STATE"
 ln -sfn "$alacritty" "$HOME/.config/alacritty/theme.toml"
 ln -sfn "$DOTFILES/tmux/$theme.conf" "$HOME/.config/tmux/theme.conf"
+echo "theme = $ghostty" >"$HOME/.config/ghostty/theme"
 
 # Install the theme's tmux plugin if needed and reload a running server.
 if [[ -x "$HOME/.tmux/plugins/tpm/bin/install_plugins" ]]; then
@@ -34,4 +42,4 @@ if tmux info >/dev/null 2>&1; then
 	tmux source-file "$HOME/.tmux.conf"
 fi
 
-echo "theme: $theme (restart Neovim to apply)"
+echo "theme: $theme (restart Neovim, ctrl+shift+, in Ghostty to apply)"

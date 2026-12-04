@@ -55,7 +55,11 @@ if have git && ! ((DRY_RUN)); then
 	git_clone_or_pull https://github.com/alacritty/alacritty-theme "$HOME/.config/alacritty/themes" --depth 1
 fi
 
-log "Theme (nvim, tmux, alacritty)"
+log "Ghostty"
+link ghostty/config "$HOME/.config/ghostty/config"
+link ghostty/shaders "$HOME/.config/ghostty/shaders"
+
+log "Theme (nvim, tmux, alacritty, ghostty)"
 # Re-applies the theme stored in ~/.config/dotfiles/theme (default: solarized).
 run "$DOTFILES/theme/dotfiles-theme"
 

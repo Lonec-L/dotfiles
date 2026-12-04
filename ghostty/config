@@ -1,0 +1,33 @@
+# Ghostty config. Linked to ~/.config/ghostty/config by link.sh.
+# Reload a running Ghostty with ctrl+shift+, after editing.
+
+# Color theme: ~/.config/ghostty/theme is written by dotfiles-theme
+# (solarized or tokyonight). The ? makes it optional.
+config-file = ?theme
+
+maximize = true
+
+font-family = JetBrains Mono
+font-size = 15
+
+# Shift+Enter inserts a newline in Claude Code. Needed inside tmux, which
+# does not pass Ghostty's own Shift+Enter encoding through.
+keybind = shift+enter=text:\x1b\r
+
+# Install Ghostty's terminfo on SSH hosts that lack it.
+shell-integration-features = ssh-terminfo
+
+# Cursor trail: a smear from the old cursor position to the new one on jumps.
+custom-shader = shaders/cursor_smear.glsl
+custom-shader-animation = true
+
+# Color the title bar from the terminal theme instead of the GTK default grey.
+window-theme = ghostty
+
+# No shadow line under the title bar.
+gtk-toolbar-style = flat
+
+# No title bar; Ctrl+Shift+B shows or hides it. Without it, move the window
+# with Super+drag and resize it from the edges or with Super+middle-drag.
+gtk-titlebar = false
+keybind = ctrl+shift+b=toggle_window_decorations

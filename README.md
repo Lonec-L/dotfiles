@@ -1,6 +1,6 @@
 # dotfiles
 
-Configs for zsh, tmux, alacritty, git, Neovim and tmux-sessionizer, plus install
+Configs for zsh, tmux, Ghostty, alacritty, git, Neovim and tmux-sessionizer, plus install
 scripts for a fresh Ubuntu machine (24.04 and newer).
 
 The Neovim config is in `nvim/`, based on
@@ -27,7 +27,7 @@ right after the first step. Every step can be re-run safely.
 | `10-shell`    | Oh My Zsh, fzf, tmux plugin manager + plugins, zsh as default shell   |
 | `20-fonts`    | JetBrains Mono (from this repo) and JetBrainsMono Nerd Font          |
 | `25-toolchains` | clang/LLVM from apt.llvm.org, latest Go, Lua 5.4 + luarocks         |
-| `30-dev`      | Rust (rustup, rustfmt, clippy, rust-analyzer), zoxide, lazygit, alacritty (+ Nautilus "Open in Alacritty"), eza, git-absorb, nvm + Node LTS, pyenv, pipx tools |
+| `30-dev`      | Rust (rustup, rustfmt, clippy, rust-analyzer), zoxide, lazygit, Ghostty as the default terminal (+ Nautilus "Open in Ghostty"), alacritty, eza, git-absorb, nvm + Node LTS, pyenv, pipx tools |
 | `35-embedded` | arm-none-eabi gcc, openocd, serial tools, west                        |
 | `40-neovim`   | latest stable Neovim in `/opt`, installs plugins and treesitter parsers |
 | `50-apps`     | asks for each: Docker, VS Code, Signal, VLC, Blender (latest official release), GIMP (latest official AppImage) |
@@ -61,20 +61,21 @@ These files are not in the repo. Keep secrets and per-machine settings there.
 - `~/.zshrc.local`: tokens, work-only aliases, extra `PATH` entries.
 - `~/.config/nvim.local/servers.lua`: per-machine LSP overrides, merged over
   `servers` in `nvim/init.lua`, e.g. `return { clangd = { cmd = { 'my-clangd' } } }`.
-- `~/.config/dotfiles/theme`: color theme for Neovim, tmux and Alacritty, `solarized`
+- `~/.config/dotfiles/theme`: color theme for Neovim, tmux, Ghostty and Alacritty, `solarized`
   (default) or `tokyonight`. Set it with `dotfiles-theme tokyonight`.
 
 ## Layout
 
 ```
 .zshrc  .tmux.conf       shell and tmux
-alacritty/               terminal config + tokyo-night theme
+ghostty/                 terminal config, cursor trail shader, solarized theme
+alacritty/               terminal config + tokyo-night theme (fallback terminal)
 git/.gitconfig           git aliases and settings (no identity)
 prettier/.prettierrc     global prettier options
 nvim/                    Neovim config
 tmux-sessionizer/        script + search paths
 tmux/                    tmux theme files
-theme/dotfiles-theme     switch theme for nvim, tmux, alacritty
+theme/dotfiles-theme     switch theme for nvim, tmux, ghostty, alacritty
 JetBrainsMono-2.304/     font files
 wallpapers/
 install.sh  link.sh  scripts/

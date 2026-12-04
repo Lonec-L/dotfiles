@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Language toolchains: Rust (rustup + rustfmt, clippy, rust-analyzer; then
-# alacritty, eza, git-absorb, zoxide via cargo), lazygit, Node via nvm,
-# Python via pyenv, and pipx CLI tools.
+# alacritty, eza, git-absorb, zoxide via cargo), Ghostty (the default
+# terminal), lazygit, Node via nvm, Python via pyenv, and pipx CLI tools.
 set -euo pipefail
 . "$(dirname "$0")/../lib.sh"
 
@@ -56,18 +56,23 @@ if ! infocmp alacritty >/dev/null 2>&1; then
 	rm -rf "$tmp"
 fi
 
-# Make Alacritty the terminal for Ctrl+Alt+T in GNOME
+log "Ghostty (default terminal; Alacritty stays installed as a fallback)"
+apt_install ghostty
+# xdg-terminal-exec picks the terminal for Ctrl+Alt+T and for apps that open
+# one; older GNOME reads the gsettings key.
+mkdir -p "$HOME/.config"
+echo com.mitchellh.ghostty.desktop >"$HOME/.config/xdg-terminals.list"
 if have gsettings; then
-	gsettings set org.gnome.desktop.default-applications.terminal exec "$HOME/.cargo/bin/alacritty" || true
+	gsettings set org.gnome.desktop.default-applications.terminal exec ghostty || true
 fi
 
-log "Nautilus: 'Open in Alacritty' instead of 'Open in Terminal'"
+log "Nautilus: 'Open in Ghostty' instead of 'Open in Terminal'"
 if have nautilus; then
 	apt_install python3-nautilus
 	sudo apt-get purge -y nautilus-extension-gnome-terminal || true
 	pip3 install --user --break-system-packages --upgrade nautilus-open-any-terminal
 	glib-compile-schemas "$HOME/.local/share/glib-2.0/schemas/"
-	gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal alacritty
+	gsettings set com.github.stunkymonkey.nautilus-open-any-terminal terminal ghostty
 	gsettings set com.github.stunkymonkey.nautilus-open-any-terminal keybindings '<Ctrl><Alt>t'
 	gsettings set com.github.stunkymonkey.nautilus-open-any-terminal new-tab true
 	nautilus -q 2>/dev/null || true
