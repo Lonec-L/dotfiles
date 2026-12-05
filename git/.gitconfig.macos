@@ -1,0 +1,11 @@
+# macOS-only git settings. link.sh links this to ~/.gitconfig.macos on macOS;
+# git/.gitconfig includes it (a missing include is ignored, so Linux is unaffected).
+
+# Git Credential Manager (brew install --cask git-credential-manager) for
+# every host, e.g. Azure DevOps. github.com keeps using gh: its own helper
+# settings come after this include in .gitconfig and take precedence.
+[credential]
+	helper =
+	helper = /usr/local/share/gcm-core/git-credential-manager
+[credential "https://dev.azure.com"]
+	useHttpPath = true

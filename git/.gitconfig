@@ -25,6 +25,10 @@
 	old = red bold
 	new = green bold
 	whitespace = red reverse
+# macOS only: Git Credential Manager (see git/.gitconfig.macos). Must come
+# before the github.com sections, whose empty "helper =" lines reset it there.
+[include]
+	path = ~/.gitconfig.macos
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Homebrew and the command-line tools the configs use (git, tmux, Neovim, ripgrep, fd, fzf...).
+# Homebrew, the command-line tools the configs use (git, tmux, Neovim, ripgrep,
+# fd, fzf...) and Git Credential Manager.
 set -euo pipefail
 . "$(dirname "$0")/../lib.sh"
 
@@ -11,3 +12,6 @@ brew_shellenv
 
 log "Base tools"
 brew_install git git-lfs gh tmux neovim ripgrep fd fzf zoxide lazygit eza jq tree-sitter-cli
+
+log "Git Credential Manager (git/.gitconfig.macos)"
+brew_install --cask git-credential-manager
