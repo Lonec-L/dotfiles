@@ -55,6 +55,17 @@ else
     export SUDO_EDITOR="nvim"
 fi
 
+# --- eza: ls with colors, git status, tree view -------------------------------
+# After Oh My Zsh, which defines its own ll and la. Installed by 30-dev on
+# Ubuntu and 00-base on macOS; without it the aliases above stay in place.
+# The real ls is still there as: command ls
+if command -v eza >/dev/null; then
+    alias ls='eza --group-directories-first'
+    alias ll='eza -l --git --group-directories-first'
+    alias la='eza -la --git --group-directories-first'
+    alias lt='eza --tree --level=2'
+fi
+
 # --- History / keys -----------------------------------------------------------
 HISTFILE=~/.histfile
 HISTSIZE=10000
