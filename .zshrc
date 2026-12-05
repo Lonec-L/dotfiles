@@ -9,7 +9,9 @@ export PATH="$HOME/.local/bin:$PATH"
 [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 [[ -d /usr/local/go/bin ]] && export PATH="/usr/local/go/bin:$PATH"
 [[ -d "$HOME/go/bin" ]] && export PATH="$PATH:$HOME/go/bin"
-command -v ruby >/dev/null && export PATH="$(ruby -e 'print Gem.user_dir')/bin:$PATH"
+# Gem.user_dir/bin, found by glob: starting ruby to ask costs ~50 ms.
+for d in ~/.local/share/gem/ruby/*/bin(N/) ~/.gem/ruby/*/bin(N/); do export PATH="$d:$PATH"; done
+unset d
 
 # --- Aliases ------------------------------------------------------------------
 alias ls='ls --color=auto'
@@ -73,13 +75,30 @@ SAVEHIST=10000
 bindkey -v
 
 # --- Language version managers ------------------------------------------------
+# Loading nvm.sh costs ~250 ms per shell, so put the default node on PATH by
+# following nvm's alias files (default -> lts/* -> lts/<name> -> vX.Y.Z), and
+# load nvm itself only when `nvm` is first run.
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
+if [[ -s $NVM_DIR/nvm.sh ]]; then
+    () {
+        local v=default i
+        for i in {1..5}; do [[ -f $NVM_DIR/alias/$v ]] || break; v=$(<$NVM_DIR/alias/$v); done
+        v=${v#v}
+        local dirs=($NVM_DIR/versions/node/v$v(N/) $NVM_DIR/versions/node/v$v.*(Nn/))
+        (( $#dirs )) && export PATH="${dirs[-1]}/bin:$PATH"
+    }
+    nvm() {
+        unfunction nvm
+        . "$NVM_DIR/nvm.sh"
+        [[ -s $NVM_DIR/bash_completion ]] && . "$NVM_DIR/bash_completion"
+        nvm "$@"
+    }
+fi
 
+# --no-rehash saves ~55 ms; pyenv still rehashes after pip install.
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-command -v pyenv >/dev/null && eval "$(pyenv init - zsh)"
+command -v pyenv >/dev/null && eval "$(pyenv init - --no-rehash zsh)"
 
 # --- ssh-agent ----------------------------------------------------------------
 # Use the desktop's agent (GNOME's gcr-ssh-agent) when it is reachable.
