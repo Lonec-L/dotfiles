@@ -66,6 +66,12 @@ fi
 log "Ghostty"
 link ghostty/config "$HOME/.config/ghostty/config"
 link ghostty/shaders "$HOME/.config/ghostty/shaders"
+if [[ "$(distro_id)" == macos ]]; then
+	link ghostty/macos "$HOME/.config/ghostty/macos"
+	link ghostty/ghostty-window "$HOME/.local/bin/ghostty-window"
+	# Ctrl+Option+T -> ghostty-window. Start it with: skhd --start-service
+	link skhd/skhdrc "$HOME/.config/skhd/skhdrc"
+fi
 
 log "Theme (nvim, tmux, alacritty, ghostty)"
 # Re-applies the theme stored in ~/.config/dotfiles/theme (default: solarized).

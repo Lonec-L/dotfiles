@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up a fresh Ubuntu machine from this repo.
+# Set up a fresh Ubuntu or macOS machine from this repo.
 #
 # Usage:
 #   ./install.sh                 run every step in order
@@ -7,13 +7,16 @@
 #   ./install.sh --list          list the steps
 #   ASSUME_YES=1 ./install.sh    answer yes to every optional prompt
 #
-# On Arch only ./link.sh is supported for now.
+# Steps are in scripts/ubuntu/ or scripts/macos/. On Arch only ./link.sh is
+# supported for now.
 set -euo pipefail
 . "$(dirname "$0")/scripts/lib.sh"
 
-STEPS_DIR="$DOTFILES/scripts/ubuntu"
-
-[[ "$(distro_id)" == "ubuntu" ]] || die "install.sh supports Ubuntu only. On other distros run ./link.sh"
+OS="$(distro_id)"
+case "$OS" in
+ubuntu | macos) STEPS_DIR="$DOTFILES/scripts/$OS" ;;
+*) die "install.sh supports Ubuntu and macOS. On other systems run ./link.sh" ;;
+esac
 [[ $EUID -ne 0 ]] || die "run as your normal user, not root (sudo is used where needed)"
 
 if [[ "${1:-}" == "--list" ]]; then
@@ -31,7 +34,7 @@ fi
 # Ask everything interactive up front, so the rest can run unattended
 setup_git_identity
 export GIT_IDENTITY_SET=1
-sudo -v
+[[ "$OS" == macos ]] || sudo -v
 
 for step in "${steps[@]}"; do
 	script="$STEPS_DIR/${step%.sh}.sh"
@@ -42,4 +45,8 @@ for step in "${steps[@]}"; do
 	[[ "$step" == 00-base ]] && bash "$DOTFILES/link.sh"
 done
 
-log "All done. Log out and back in (default shell, docker and dialout groups)."
+if [[ "$OS" == macos ]]; then
+	log "All done. Open a new terminal, or press Ctrl+Option+T for Ghostty."
+else
+	log "All done. Log out and back in (default shell, docker and dialout groups)."
+fi

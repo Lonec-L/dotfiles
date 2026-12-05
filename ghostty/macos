@@ -1,0 +1,6 @@
+# macOS-only Ghostty settings. link.sh links this to ~/.config/ghostty/macos
+# on macOS only; the main config loads it if present.
+# Ctrl+Option+T is handled by skhd (skhd/skhdrc), so it also works after Cmd+Q.
+
+# Same size as Alacritty on macOS (see alacritty/local.toml in link.sh).
+font-size = 18

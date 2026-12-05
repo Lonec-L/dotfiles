@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared helpers, sourced by install.sh, link.sh and scripts/ubuntu/*.sh.
+# Shared helpers, sourced by install.sh, link.sh and scripts/{ubuntu,macos}/*.sh.
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export DOTFILES
@@ -33,6 +33,26 @@ apt_install() {
 	done
 	((${#missing[@]})) || return 0
 	sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${missing[@]}"
+}
+
+# macOS: put Homebrew on PATH for this run (a fresh install is not on it yet).
+brew_shellenv() {
+	local b
+	for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+		[[ -x "$b" ]] && eval "$("$b" shellenv)" && return 0
+	done
+	die "Homebrew not found"
+}
+
+# Usage: brew_install [--cask] name...  (skips what is already installed)
+brew_install() {
+	local kind=--formula missing=()
+	[[ "${1:-}" == --cask ]] && kind=--cask && shift
+	for pkg in "$@"; do
+		brew list "$kind" --versions "${pkg##*/}" >/dev/null 2>&1 || missing+=("$pkg")
+	done
+	((${#missing[@]})) || return 0
+	brew install "$kind" "${missing[@]}"
 }
 
 # Usage: git_clone_or_pull url dir [extra git clone args...]

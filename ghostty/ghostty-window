@@ -1,0 +1,13 @@
+#!/bin/sh
+# macOS: open a new Ghostty window, starting Ghostty first if it is not running.
+# Bound to Ctrl+Option+T by a hotkey daemon, so the shortcut works even after
+# Ghostty was quit with Cmd+Q. Linked to ~/.local/bin by link.sh on macOS.
+if /usr/bin/pgrep -xq ghostty; then
+	/usr/bin/osascript -e 'tell application "Ghostty"
+		new window
+		activate
+	end tell' >/dev/null
+else
+	# A freshly started Ghostty opens its first window by itself.
+	/usr/bin/open -a Ghostty
+fi

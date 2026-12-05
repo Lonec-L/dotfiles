@@ -1,0 +1,6 @@
+# skhd hotkeys (macOS). Linked to ~/.config/skhd/skhdrc by link.sh on macOS.
+# Reload: skhd --restart-service
+
+# Ctrl+Option+T: new Ghostty window, starting Ghostty if it is not running,
+# like Ctrl+Alt+T on Ubuntu.
+ctrl + alt - t : "$HOME/.local/bin/ghostty-window"

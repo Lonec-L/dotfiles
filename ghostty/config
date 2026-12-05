@@ -31,3 +31,7 @@ gtk-toolbar-style = flat
 # with Super+drag and resize it from the edges or with Super+middle-drag.
 gtk-titlebar = false
 keybind = ctrl+shift+b=toggle_window_decorations
+
+# macOS-only settings (font size), linked by link.sh on
+# macOS. Loaded last so it overrides the values above.
+config-file = ?macos
