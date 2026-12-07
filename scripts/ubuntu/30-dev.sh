@@ -57,6 +57,12 @@ if ! infocmp alacritty >/dev/null 2>&1; then
 fi
 
 log "Ghostty (default terminal; Alacritty stays installed as a fallback)"
+# Ubuntu's own archive has no ghostty before 26.04; mkasberg's PPA is the
+# Ubuntu package Ghostty's docs point to (noble and newer).
+if ! dpkg -s ghostty >/dev/null 2>&1 && ! apt-cache show ghostty >/dev/null 2>&1; then
+	add_ppa ppa:mkasberg/ghostty-ubuntu
+	sudo apt-get update
+fi
 apt_install ghostty
 # xdg-terminal-exec picks the terminal for Ctrl+Alt+T and for apps that open
 # one; older GNOME reads the gsettings key.
