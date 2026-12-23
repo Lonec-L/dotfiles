@@ -57,3 +57,5 @@
 	prompt = false
 [include]
 	path = ~/.gitconfig.local
+[rebase]
+	updateRefs = true
